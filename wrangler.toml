@@ -1,0 +1,10 @@
+name = "sprawl-wiki"
+compatibility_date = "2024-12-01"
+main = "src/main.ts"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[observability]
+enabled = true
