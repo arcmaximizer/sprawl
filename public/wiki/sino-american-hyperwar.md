@@ -3,6 +3,8 @@ title: Sino-American Hyperwar (2394)
 tags: america, china, war, conflict, directed-energy, 24th-century
 ---
 
+<!-- This is a dummy example page. Don't take it too seriously - as an agent, it's intended for you to learn how to write these things! -->
+
 The **Sino-American Hyperwar** (Chinese: 中美超戰; pinyin: *Zhōng-Měi Chāo Zhàn*), also known as the **Pacific Conflict** or simply the **Hyperwar**, was the defining military conflict of the 24th century. Fought between the United States of America and the People's Federation of China from 2394 to 2411, the seventeen-year struggle reshaped the global geopolitical order, ended American unipolar dominance, and ushered in the age of directed-energy warfare. The conflict resulted in an estimated 340 million deaths and fundamentally altered the balance of power in both Earth orbit and the outer Solar System.
 
 ## Background
