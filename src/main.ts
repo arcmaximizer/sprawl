@@ -8,68 +8,49 @@ const app = new Hono<{ Bindings: Env }>()
 
 app.use('*', cors())
 
-const layoutHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{title}}</title>
-  <script src="/htmx.min.js"></script>
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    .page-content { animation: fade-in 0.35s ease-out forwards; }
-    .wiki-logo { font-family: Georgia, serif; font-size: 1.5rem; font-weight: 500; }
-  </style>
-</head>
-<body class="min-h-screen">
-  <div class="wiki-container">
-    <header class="wiki-header">
-      <a href="/" class="wiki-logo">${config.name}</a>
-    </header>
-    <main class="wiki-main">
-      <div class="page-content">{{content}}</div>
-    </main>
-    <footer class="wiki-footer">
-      <p>${config.name} — ${config.description}</p>
-    </footer>
-  </div>
-</body>
-</html>`
+async function getLayoutHtml(env: Env): Promise<string> {
+  const res = await env.ASSETS.fetch(new Request('https://assets.local/templates/layout.html'))
+  return res.text()
+}
 
-function pageHtml(title: string, content: string): string {
-  return layoutHtml.replace('{{title}}', title).replace('{{content}}', content)
+function pageHtml(layoutHtml: string, title: string, content: string): string {
+  return layoutHtml.replace('{{title}}', title).replace('{{content}}', content).replaceAll('{{name}}', config.name).replace('{{description}}', config.description)
 }
 
 app.get('/', async (c) => {
   const assets = c.env.ASSETS
+  const layoutHtml = await getLayoutHtml(c.env)
   const pages = await listPages(assets)
   const pageLinks = pages.map(p => 
-    `<a href="/wiki/${p.slug}" class="wiki-page-link"><div class="wiki-page-title">${p.title}</div><div class="wiki-page-excerpt">${p.excerpt}...</div></a>`
+    `<a href="/wiki/${p.slug}" class="block p-3 border-b border-[#dcd6c8] no-underline transition-all duration-150 hover:pl-1"><div class="font-serif text-lg font-medium text-[#1a1a1a]">${p.title}</div><div class="text-sm text-[#5a5a5a] mt-0.5">${p.excerpt}...</div></a>`
   ).join('')
-  return c.html(pageHtml(config.name, `<div class="prose"><h1>Welcome to ${config.name}</h1><p>${config.description}.</p></div><div class="section-header">All Pages</div>${pageLinks || '<p>No pages yet.</p>'}`))
+  return c.html(pageHtml(layoutHtml, config.name, `<div class="prose"><h1>Welcome to ${config.name}</h1><p>${config.description}.</p></div><div class="font-sans text-xs font-semibold uppercase tracking-wider text-[#5a5a5a] pb-2 border-b border-[#dcd6c8] mb-3">All Pages</div>${pageLinks || '<p>No pages yet.</p>'}`))
 })
 
 app.get('/wiki/:slug', async (c) => {
   const assets = c.env.ASSETS
+  const layoutHtml = await getLayoutHtml(c.env)
   const slug = c.req.param('slug')
   const page = await getPage(assets, slug)
   
   if (!page) {
-    return c.html(pageHtml('Not Found', '<h1>Page Not Found</h1><p>The requested page does not exist.</p>'), 404)
+    return c.html(pageHtml(layoutHtml, 'Not Found', '<h1 class="text-4xl font-semibold mb-6 leading-tight">Page Not Found</h1><p>The requested page does not exist.</p>'), 404)
   }
   
-  return c.html(pageHtml(page.title, `<h1>${page.title}</h1><div class="prose">${page.html}</div>`))
+  return c.html(pageHtml(layoutHtml, page.title, `<h1 class="text-4xl font-semibold mb-6 leading-tight">${page.title}</h1><div class="prose">${page.html}</div>`))
 })
 
 app.get('/search', async (c) => {
   const assets = c.env.ASSETS
+  const layoutHtml = await getLayoutHtml(c.env)
   const query = c.req.query('q') ?? ''
   const results = query.length >= 2 ? await searchPages(assets, query) : []
-  return c.html(pageHtml(`Search: ${query}`, `<h1>Search: ${query}</h1><p>${results.length} result${results.length !== 1 ? 's' : ''}</p>${results.map(p => `<a href="/wiki/${p.slug}" class="wiki-page-link"><div class="wiki-page-title">${p.title}</div></a>`).join('')}`))
+  return c.html(pageHtml(layoutHtml, `Search: ${query}`, `<h1 class="text-4xl font-semibold mb-6 leading-tight">Search: ${query}</h1><p>${results.length} result${results.length !== 1 ? 's' : ''}</p>${results.map(p => `<a href="/wiki/${p.slug}" class="block py-3 border-b border-[#dcd6c8] no-underline hover:pl-1 transition-all duration-150"><div class="font-serif text-lg font-medium text-[#1a1a1a]">${p.title}</div></a>`).join('')}`))
 })
 
 app.notFound(async (c) => {
-  return c.html(pageHtml('Not Found', '<h1>Not Found</h1><p>The page does not exist.</p>'), 404)
+  const layoutHtml = await getLayoutHtml(c.env)
+  return c.html(pageHtml(layoutHtml, 'Not Found', '<h1 class="text-4xl font-semibold mb-6 leading-tight">Not Found</h1><p>The page does not exist.</p>'), 404)
 })
 
 app.all('*', async (c) => {
