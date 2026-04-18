@@ -1,6 +1,10 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { config } from "./config";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkGfm from "remark-gfm";
+import remarkHtml from "remark-html";
 
 type Env = { ASSETS: Fetcher };
 
@@ -153,11 +157,12 @@ async function getPage(assets: Fetcher, slug: string): Promise<Page | null> {
     if (!res.ok) return null;
     const content = await res.text();
     const { metadata, body } = parseFrontmatter(content);
+    const html = await mdToHtml(body);
     return {
       slug,
       title: metadata.title || slug,
       tags: metadata.tags,
-      html: mdToHtml(body),
+      html,
       excerpt: body.slice(0, 120).replace(/[#*_]/g, ""),
     };
   } catch (e) {
@@ -188,35 +193,13 @@ function parseFrontmatter(
   };
 }
 
-function mdToHtml(md: string): string {
-  let h = md.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(
-    /\*([^*]+)\*/g,
-    "<em>$1</em>",
-  ).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-  h = h.replace(/^### (.+)$/gm, "<h3>$1</h3>").replace(
-    /^## (.+)$/gm,
-    "<h2>$1</h2>",
-  ).replace(/^# (.+)$/gm, "<h1>$1</h1>");
-  const out: string[] = [];
-  let inList = false;
-  for (const line of h.split("\n")) {
-    if (line.startsWith("- ")) {
-      if (!inList) {
-        out.push("<ul>");
-        inList = true;
-      }
-      out.push(`<li>${line.slice(2)}</li>`);
-    } else {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      if (line.trim()) out.push(`<p>${line}</p>`);
-    }
-  }
-  if (inList) out.push("</ul>");
-  return out.join("").replace(/<p><\/p>/g, "").replace(/<p>(<h[123]>)/g, "$1")
-    .replace(/(<\/h[123]>)<\/p>/g, "$1");
+async function mdToHtml(md: string): Promise<string> {
+  const result = await unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkHtml, { sanitize: false })
+    .process(md);
+  return String(result);
 }
 
 export default app;

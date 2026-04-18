@@ -15,7 +15,11 @@
   "dependencies": {
     "@tailwindcss/cli": "4",
     "hono": "^4.12.2",
-    "js-yaml": "^4.1.1"
+    "js-yaml": "^4.1.1",
+    "remark-gfm": "^4.0.1",
+    "remark-html": "^16.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250109.0",

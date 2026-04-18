@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-serif: "PT Serif", serif;
   --font-sans: system-ui, -apple-system, sans-serif;
   
   --color-parchment: #faf8f3;
@@ -179,6 +179,30 @@ body {
   margin: 1.25rem 0;
   font-style: italic;
   color: var(--color-ink-light);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.95rem;
+}
+
+.prose th {
+  background: var(--color-parchment-dark);
+  border: 1px solid var(--color-border);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.prose td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.8rem;
+}
+
+.prose tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.02);
 }
 
 /* Tags */

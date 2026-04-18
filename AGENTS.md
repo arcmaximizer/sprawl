@@ -35,9 +35,13 @@ When asked to create a new world:
 
 ### For Wiki Development
 
+Wiki pages should read like full encyclopedia articles — emulate the style, depth, and structure of Wikipedia (e.g., https://en.wikipedia.org/wiki/Forward_secrecy).
+
 - Wiki pages live in `/public/wiki/` with YAML frontmatter (title, tags)
 - Lore in `/lore/` is source of truth for major events/entities
-- Wiki pages expand lore with additional detail and trivia
+- Wiki pages expand lore into substantial, well-structured entries (typically 1,500–5,000+ words)
+- Each article should include multiple sections with rich prose, not just bullet points
+- Include subsections like "Background", "History", "Causes", "Course of the War", "Weapons and Tactics", "Casualties", "Aftermath", "See Also", "References"
 - Tags enable cross-referencing and discovery
 
 ### Building
